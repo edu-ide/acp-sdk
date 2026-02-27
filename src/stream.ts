@@ -13,6 +13,9 @@ export type Stream = {
   readable: ReadableStream<AnyMessage>;
 };
 
+// Re-export HTTP transport
+export { httpStream, acpHttpHandler, sseEvents } from "./httpStream.js";
+
 /**
  * Creates an ACP Stream from a pair of newline-delimited JSON streams.
  *

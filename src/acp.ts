@@ -53,6 +53,13 @@ export class AgentSideConnection {
           const validatedParams = validate.zInitializeRequest.parse(params);
           return agent.initialize(validatedParams);
         }
+        case schema.AGENT_METHODS.session_clear: {
+          if (!agent.clearSession) {
+            throw RequestError.methodNotFound(method);
+          }
+          const validatedParams = validate.zClearSessionRequest.parse(params);
+          return agent.clearSession(validatedParams);
+        }
         case schema.AGENT_METHODS.session_new: {
           const validatedParams = validate.zNewSessionRequest.parse(params);
           return agent.newSession(validatedParams);
@@ -563,6 +570,13 @@ export class ClientSideConnection implements Agent {
       params,
     );
   }
+
+  /**
+   * Clears an existing session.
+   */
+  clearSession?(
+    params: schema.ClearSessionRequest,
+  ): Promise<schema.ClearSessionResponse>;
 
   /**
    * Creates a new conversation session with the agent.
@@ -1433,6 +1447,13 @@ export interface Agent {
   initialize(
     params: schema.InitializeRequest,
   ): Promise<schema.InitializeResponse>;
+  /**
+   * Clears an existing session.
+   */
+  clearSession?(
+    params: schema.ClearSessionRequest,
+  ): Promise<schema.ClearSessionResponse>;
+
   /**
    * Creates a new conversation session with the agent.
    *

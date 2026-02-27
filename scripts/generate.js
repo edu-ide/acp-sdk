@@ -50,9 +50,9 @@ async function main() {
       zodSrc
         .replace(`from "zod"`, `from "zod/v4"`)
         // Weird type issue
-        .replaceAll(
-          "_meta: z.union([z.record(z.unknown()), z.null()]).optional()",
-          "_meta: z.union([z.record(z.string(), z.unknown()), z.null()]).optional()",
+        .replace(
+          /z\.record\(z\.unknown\(\)\)/g,
+          "z.record(z.string(), z.unknown())"
         ),
     ),
   );
@@ -62,7 +62,7 @@ async function main() {
   await fs.writeFile(
     tsPath,
     updateDocs(
-      tsSrc.replace(
+      tsSrc.replace(/bigint/g, 'number').replace(
         `export type ClientOptions`,
         `// eslint-disable-next-line @typescript-eslint/no-unused-vars\ntype ClientOptions`,
       ),
@@ -80,7 +80,7 @@ export const PROTOCOL_VERSION = ${metadata.version};
   );
   const indexPath = "./src/schema/index.ts";
   const indexSrc = await fs.readFile(indexPath, "utf8");
-  await fs.writeFile(indexPath, `${indexSrc}\n${meta}`);
+  await fs.writeFile(indexPath, `${indexSrc.replace('  ClientOptions,\n', '')}\n${meta}`);
 }
 
 /**

@@ -56,6 +56,7 @@ export type AgentRequest = {
     | ReleaseTerminalRequest
     | WaitForTerminalExitRequest
     | KillTerminalCommandRequest
+    | ClearSessionRequest
     | ExtRequest
     | null;
 };
@@ -74,6 +75,7 @@ export type AgentResponse =
       result:
         | InitializeResponse
         | AuthenticateResponse
+        | ClearSessionResponse
         | NewSessionResponse
         | LoadSessionResponse
         | ListSessionsResponse
@@ -3109,6 +3111,41 @@ export type WriteTextFileResponse = {
    * these keys.
    *
    * See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/extensibility)
+   */
+  _meta?: {
+    [key: string]: unknown;
+  } | null;
+};
+
+/**
+ * Request parameters for clearing a session.
+ *
+ * See protocol docs: [Clearing a Session](https://agentclientprotocol.com/protocol/session-setup#clearing-a-session)
+ */
+export type ClearSessionRequest = {
+  /**
+   * The _meta property is reserved by ACP to allow clients and agents to attach additional
+   * metadata to their interactions. Implementations MUST NOT make assumptions about values at
+   * these keys.
+   */
+  _meta?: {
+    [key: string]: unknown;
+  } | null;
+  sessionId: SessionId;
+  /**
+   * A compressed context summary to inject as the initial message.
+   */
+  preserveSummary?: string | null;
+};
+
+/**
+ * Response from clearing a session.
+ */
+export type ClearSessionResponse = {
+  /**
+   * The _meta property is reserved by ACP to allow clients and agents to attach additional
+   * metadata to their interactions. Implementations MUST NOT make assumptions about values at
+   * these keys.
    */
   _meta?: {
     [key: string]: unknown;

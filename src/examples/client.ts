@@ -71,6 +71,11 @@ class ExampleClient implements acp.Client {
     }
   }
 
+  async extNotification(
+    _method: string,
+    _params: Record<string, unknown>,
+  ): Promise<void> {}
+
   async writeTextFile(
     params: acp.WriteTextFileRequest,
   ): Promise<acp.WriteTextFileResponse> {

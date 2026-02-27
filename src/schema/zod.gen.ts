@@ -442,10 +442,12 @@ export const zProtocolVersion = z.number().int().gte(0).lte(65535);
  */
 export const zInitializeRequest = z.object({
   _meta: z.union([z.record(z.string(), z.unknown()), z.null()]).optional(),
-  clientCapabilities: zClientCapabilities.optional().default({
-    fs: { readTextFile: false, writeTextFile: false },
-    terminal: false,
-  }),
+  clientCapabilities: zClientCapabilities
+    .optional()
+    .default({
+      fs: { readTextFile: false, writeTextFile: false },
+      terminal: false,
+    }),
   clientInfo: z.union([zImplementation, z.null()]).optional(),
   protocolVersion: zProtocolVersion,
 });
@@ -476,7 +478,18 @@ export const zReleaseTerminalResponse = z.object({
  *
  * [2] Fractional parts may be problematic, since many decimal fractions cannot be represented exactly as binary fractions.
  */
-export const zRequestId = z.union([z.null(), z.number(), z.string()]);
+export const zRequestId = z.union([
+  z.null(),
+  z.coerce
+    .number()
+    .min(Number("-9223372036854775808"), {
+      message: "Invalid value: Expected int64 to be >= -9223372036854775808",
+    })
+    .max(Number("9223372036854775807"), {
+      message: "Invalid value: Expected int64 to be <= 9223372036854775807",
+    }),
+  z.string(),
+]);
 
 /**
  * **UNSTABLE**
@@ -539,7 +552,20 @@ export const zResourceLink = z.object({
   description: z.union([z.string(), z.null()]).optional(),
   mimeType: z.union([z.string(), z.null()]).optional(),
   name: z.string(),
-  size: z.union([z.number(), z.null()]).optional(),
+  size: z
+    .union([
+      z.coerce
+        .number()
+        .min(Number("-9223372036854775808"), {
+          message:
+            "Invalid value: Expected int64 to be >= -9223372036854775808",
+        })
+        .max(Number("9223372036854775807"), {
+          message: "Invalid value: Expected int64 to be <= 9223372036854775807",
+        }),
+      z.null(),
+    ])
+    .optional(),
   title: z.union([z.string(), z.null()]).optional(),
   uri: z.string(),
 });
@@ -718,7 +744,18 @@ export const zCreateTerminalRequest = z.object({
   command: z.string(),
   cwd: z.union([z.string(), z.null()]).optional(),
   env: z.array(zEnvVariable).optional(),
-  outputByteLimit: z.union([z.number(), z.null()]).optional(),
+  outputByteLimit: z
+    .union([
+      z.coerce
+        .number()
+        .gte(Number(0))
+        .max(Number("18446744073709551615"), {
+          message:
+            "Invalid value: Expected uint64 to be <= 18446744073709551615",
+        }),
+      z.null(),
+    ])
+    .optional(),
   sessionId: zSessionId,
 });
 
@@ -775,17 +812,25 @@ export const zReadTextFileRequest = z.object({
   _meta: z.union([z.record(z.string(), z.unknown()), z.null()]).optional(),
   limit: z
     .union([
-      z.number().int().gte(0).max(4294967295, {
-        message: "Invalid value: Expected uint32 to be <= 4294967295",
-      }),
+      z
+        .number()
+        .int()
+        .gte(0)
+        .max(4294967295, {
+          message: "Invalid value: Expected uint32 to be <= 4294967295",
+        }),
       z.null(),
     ])
     .optional(),
   line: z
     .union([
-      z.number().int().gte(0).max(4294967295, {
-        message: "Invalid value: Expected uint32 to be <= 4294967295",
-      }),
+      z
+        .number()
+        .int()
+        .gte(0)
+        .max(4294967295, {
+          message: "Invalid value: Expected uint32 to be <= 4294967295",
+        }),
       z.null(),
     ])
     .optional(),
@@ -1158,9 +1203,13 @@ export const zTerminalExitStatus = z.object({
   _meta: z.union([z.record(z.string(), z.unknown()), z.null()]).optional(),
   exitCode: z
     .union([
-      z.number().int().gte(0).max(4294967295, {
-        message: "Invalid value: Expected uint32 to be <= 4294967295",
-      }),
+      z
+        .number()
+        .int()
+        .gte(0)
+        .max(4294967295, {
+          message: "Invalid value: Expected uint32 to be <= 4294967295",
+        }),
       z.null(),
     ])
     .optional(),
@@ -1362,9 +1411,13 @@ export const zToolCallLocation = z.object({
   _meta: z.union([z.record(z.string(), z.unknown()), z.null()]).optional(),
   line: z
     .union([
-      z.number().int().gte(0).max(4294967295, {
-        message: "Invalid value: Expected uint32 to be <= 4294967295",
-      }),
+      z
+        .number()
+        .int()
+        .gte(0)
+        .max(4294967295, {
+          message: "Invalid value: Expected uint32 to be <= 4294967295",
+        }),
       z.null(),
     ])
     .optional(),
@@ -1503,12 +1556,60 @@ export const zAvailableCommandsUpdate = z.object({
  * @experimental
  */
 export const zUsage = z.object({
-  cachedReadTokens: z.union([z.number(), z.null()]).optional(),
-  cachedWriteTokens: z.union([z.number(), z.null()]).optional(),
-  inputTokens: z.number(),
-  outputTokens: z.number(),
-  thoughtTokens: z.union([z.number(), z.null()]).optional(),
-  totalTokens: z.number(),
+  cachedReadTokens: z
+    .union([
+      z.coerce
+        .number()
+        .gte(Number(0))
+        .max(Number("18446744073709551615"), {
+          message:
+            "Invalid value: Expected uint64 to be <= 18446744073709551615",
+        }),
+      z.null(),
+    ])
+    .optional(),
+  cachedWriteTokens: z
+    .union([
+      z.coerce
+        .number()
+        .gte(Number(0))
+        .max(Number("18446744073709551615"), {
+          message:
+            "Invalid value: Expected uint64 to be <= 18446744073709551615",
+        }),
+      z.null(),
+    ])
+    .optional(),
+  inputTokens: z.coerce
+    .number()
+    .gte(Number(0))
+    .max(Number("18446744073709551615"), {
+      message: "Invalid value: Expected uint64 to be <= 18446744073709551615",
+    }),
+  outputTokens: z.coerce
+    .number()
+    .gte(Number(0))
+    .max(Number("18446744073709551615"), {
+      message: "Invalid value: Expected uint64 to be <= 18446744073709551615",
+    }),
+  thoughtTokens: z
+    .union([
+      z.coerce
+        .number()
+        .gte(Number(0))
+        .max(Number("18446744073709551615"), {
+          message:
+            "Invalid value: Expected uint64 to be <= 18446744073709551615",
+        }),
+      z.null(),
+    ])
+    .optional(),
+  totalTokens: z.coerce
+    .number()
+    .gte(Number(0))
+    .max(Number("18446744073709551615"), {
+      message: "Invalid value: Expected uint64 to be <= 18446744073709551615",
+    }),
 });
 
 /**
@@ -1522,30 +1623,6 @@ export const zPromptResponse = z.object({
   usage: z.union([zUsage, z.null()]).optional(),
 });
 
-export const zAgentResponse = z.union([
-  z.object({
-    id: zRequestId,
-    result: z.union([
-      zInitializeResponse,
-      zAuthenticateResponse,
-      zNewSessionResponse,
-      zLoadSessionResponse,
-      zListSessionsResponse,
-      zForkSessionResponse,
-      zResumeSessionResponse,
-      zSetSessionModeResponse,
-      zSetSessionConfigOptionResponse,
-      zPromptResponse,
-      zSetSessionModelResponse,
-      zExtResponse,
-    ]),
-  }),
-  z.object({
-    error: zError,
-    id: zRequestId,
-  }),
-]);
-
 /**
  * **UNSTABLE**
  *
@@ -1558,8 +1635,18 @@ export const zAgentResponse = z.union([
 export const zUsageUpdate = z.object({
   _meta: z.union([z.record(z.string(), z.unknown()), z.null()]).optional(),
   cost: z.union([zCost, z.null()]).optional(),
-  size: z.number(),
-  used: z.number(),
+  size: z.coerce
+    .number()
+    .gte(Number(0))
+    .max(Number("18446744073709551615"), {
+      message: "Invalid value: Expected uint64 to be <= 18446744073709551615",
+    }),
+  used: z.coerce
+    .number()
+    .gte(Number(0))
+    .max(Number("18446744073709551615"), {
+      message: "Invalid value: Expected uint64 to be <= 18446744073709551615",
+    }),
 });
 
 /**
@@ -1663,9 +1750,13 @@ export const zWaitForTerminalExitResponse = z.object({
   _meta: z.union([z.record(z.string(), z.unknown()), z.null()]).optional(),
   exitCode: z
     .union([
-      z.number().int().gte(0).max(4294967295, {
-        message: "Invalid value: Expected uint32 to be <= 4294967295",
-      }),
+      z
+        .number()
+        .int()
+        .gte(0)
+        .max(4294967295, {
+          message: "Invalid value: Expected uint32 to be <= 4294967295",
+        }),
       z.null(),
     ])
     .optional(),
@@ -1682,27 +1773,6 @@ export const zWriteTextFileRequest = z.object({
   content: z.string(),
   path: z.string(),
   sessionId: zSessionId,
-});
-
-export const zAgentRequest = z.object({
-  id: zRequestId,
-  method: z.string(),
-  params: z
-    .union([
-      z.union([
-        zWriteTextFileRequest,
-        zReadTextFileRequest,
-        zRequestPermissionRequest,
-        zCreateTerminalRequest,
-        zTerminalOutputRequest,
-        zReleaseTerminalRequest,
-        zWaitForTerminalExitRequest,
-        zKillTerminalCommandRequest,
-        zExtRequest,
-      ]),
-      z.null(),
-    ])
-    .optional(),
 });
 
 /**
@@ -1724,6 +1794,71 @@ export const zClientResponse = z.union([
       zReleaseTerminalResponse,
       zWaitForTerminalExitResponse,
       zKillTerminalCommandResponse,
+      zExtResponse,
+    ]),
+  }),
+  z.object({
+    error: zError,
+    id: zRequestId,
+  }),
+]);
+
+/**
+ * Request parameters for clearing a session.
+ *
+ * See protocol docs: [Clearing a Session](https://agentclientprotocol.com/protocol/session-setup#clearing-a-session)
+ */
+export const zClearSessionRequest = z.object({
+  _meta: z.union([z.record(z.string(), z.unknown()), z.null()]).optional(),
+  sessionId: zSessionId,
+  preserveSummary: z.union([z.string(), z.null()]).optional(),
+});
+
+export const zAgentRequest = z.object({
+  id: zRequestId,
+  method: z.string(),
+  params: z
+    .union([
+      z.union([
+        zWriteTextFileRequest,
+        zReadTextFileRequest,
+        zRequestPermissionRequest,
+        zCreateTerminalRequest,
+        zTerminalOutputRequest,
+        zReleaseTerminalRequest,
+        zWaitForTerminalExitRequest,
+        zKillTerminalCommandRequest,
+        zClearSessionRequest,
+        zExtRequest,
+      ]),
+      z.null(),
+    ])
+    .optional(),
+});
+
+/**
+ * Response from clearing a session.
+ */
+export const zClearSessionResponse = z.object({
+  _meta: z.union([z.record(z.string(), z.unknown()), z.null()]).optional(),
+});
+
+export const zAgentResponse = z.union([
+  z.object({
+    id: zRequestId,
+    result: z.union([
+      zInitializeResponse,
+      zAuthenticateResponse,
+      zClearSessionResponse,
+      zNewSessionResponse,
+      zLoadSessionResponse,
+      zListSessionsResponse,
+      zForkSessionResponse,
+      zResumeSessionResponse,
+      zSetSessionModeResponse,
+      zSetSessionConfigOptionResponse,
+      zPromptResponse,
+      zSetSessionModelResponse,
       zExtResponse,
     ]),
   }),
